@@ -31,6 +31,7 @@ mkdir -p "$PKG_DIR"
 # ---------------------------------------------------------
 ADD_VANTAGE=true       # luci-theme-vantage：vantage 风格主题
 ADD_HONK=true          # luci-app-honk
+ADD_OAF=true           # destan19/OpenAppFilter：oaf + open-app-filter + luci-app-oaf
 ADD_LUCI_APP=true      # qwe3017/luci-app 仓库（monorepo）
                        #   ├─ luci-app-pon-status  PON 光模块卡片（概览页「系统」下一格）
                        #   └─ luci-app-natmode     NAT 类型三选一（网络 → NAT 类型）
@@ -99,6 +100,27 @@ if [ "$ADD_HONK" = "true" ]; then
   done
 
   rm -rf "$HONK_TMP"
+fi
+# --- oaf ---
+if [ "$ADD_OAF" = "true" ]; then
+  OAF_URL="https://github.com/destan19/OpenAppFilter"
+  OAF_TMP="$(mktemp -d)/OpenAppFilter"
+  if ! clone "$OAF_URL" "$OAF_TMP" master; then
+    echo "::error::destan19/OpenAppFilter 拉取失败，oaf 会被 defconfig 剔除"
+    exit 1
+  fi
+
+  for p in open-app-filter oaf luci-app-oaf; do
+    if [ ! -f "$OAF_TMP/$p/Makefile" ]; then
+      echo "::error::OpenAppFilter 里没有 $p/Makefile，仓库布局可能已变"
+      exit 1
+    fi
+    rm -rf "$PKG_DIR/$p"
+    cp -r "$OAF_TMP/$p" "$PKG_DIR/"
+    echo "✅ 已拷贝: $p  (版本 $(grep -m1 '^PKG_VERSION' "$PKG_DIR/$p/Makefile" 2>/dev/null | sed 's/PKG_VERSION[ :]*=//'))"
+  done
+
+  rm -rf "$OAF_TMP"
 fi
 
 # =========================================================

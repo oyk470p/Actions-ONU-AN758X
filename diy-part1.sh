@@ -109,7 +109,7 @@ fi
 #    feeds/packages/network/firewall4/patches/，编译 firewall4 时由 quilt 应用。
 # =========================================================
 if [ "$ADD_FW4_PATCH" = "true" ]; then
-  FW4_DIR="packages/network/firewall4"
+  FW4_DIR="package/network/config/firewall4"
   if [ -d "$FW4_DIR/patches" ] && ls "$FW4_DIR/patches/"*.patch >/dev/null 2>&1; then
     echo "✅ firewall4 补丁已就位（workflow 预置）: $(ls "$FW4_DIR/patches/"*.patch | wc -l) 个"
   elif [ -d "$FW4_DIR" ]; then

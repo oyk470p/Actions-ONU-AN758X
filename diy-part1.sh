@@ -133,15 +133,15 @@ fi
 #    monorepo 结构，必须把子目录拷进 package/custom（目录名 = 包名）。
 # =========================================================
 if [ "$ADD_LUCI_APP" = "true" ]; then
-  LUCI_APP_URL="https://github.com/qwe3017/luci-app"
+  LUCI_APP_URL="https://github.com/qwe-qaq/luci-app"
   LUCI_APP_TMP="$(mktemp -d)/luci-app"
 
   if ! clone "$LUCI_APP_URL" "$LUCI_APP_TMP" main; then
-    echo "::error::qwe3017/luci-app 拉取失败，natmode / pon-status 会被 defconfig 剔除"
+    echo "::error::qwe-qaq/luci-app 拉取失败，natmode / pon-status 会被 defconfig 剔除"
     exit 1
   fi
 
-  for p in luci-app-natmode luci-app-pon-status; do
+  for p in luci-app-natmode luci-app-igmpproxy; do
     if [ ! -f "$LUCI_APP_TMP/$p/Makefile" ]; then
       echo "::error::$LUCI_APP_TMP/$p/Makefile 不存在，包无法被索引"
       exit 1
@@ -284,7 +284,7 @@ echo "=========================================="
 # 6a. PON 用户态（来自 pon_userspace feed = naoki66/OpenWrt_ONU_CONFIG）
 echo "pon_userspace feed（naoki66/OpenWrt_ONU_CONFIG）："
 FEED_MISS=""
-for p in airoha-pond airoha-ponctl airoha-pon-debug luci-app-onu; do
+for p in airoha-pon-daemons airoha-pon-debug airoha-ponctl luci-app-onu luci-app-pon-status; do
   if grep -qx "Package: $p" tmp/.packageinfo 2>/dev/null; then
     echo "  ✅ $p"
   else
@@ -327,9 +327,9 @@ echo "tmp/.packageinfo 包总数: $(grep -c '^Package: ' tmp/.packageinfo 2>/dev
 echo "=========================================="
 
 # 必装包（config 里是 =y）必须全部进索引，否则 defconfig 会静默剔除
-REQUIRED="airoha-pond airoha-ponctl airoha-pon-debug luci-app-onu luci-app-airoha-npu"
+REQUIRED="airoha-pon-daemons airoha-pon-debug airoha-ponctl luci-app-onu luci-app-pon-status"
 if [ "$ADD_LUCI_APP" = "true" ]; then
-  REQUIRED="$REQUIRED luci-app-natmode luci-app-pon-status"
+  REQUIRED="$REQUIRED luci-app-natmode"
 fi
 HARD_MISS=""
 for r in $REQUIRED; do

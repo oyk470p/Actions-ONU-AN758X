@@ -284,7 +284,7 @@ echo "=========================================="
 # 6a. PON 用户态（来自 pon_userspace feed = naoki66/OpenWrt_ONU_CONFIG）
 echo "pon_userspace feed（naoki66/OpenWrt_ONU_CONFIG）："
 FEED_MISS=""
-for p in airoha-pon-daemons airoha-pon-debug airoha-ponctl luci-app-onu luci-app-pon-status; do
+for p in airoha-pond airoha-pon-debug airoha-ponctl luci-app-onu luci-app-pon-status; do
   if grep -qx "Package: $p" tmp/.packageinfo 2>/dev/null; then
     echo "  ✅ $p"
   else
@@ -327,7 +327,7 @@ echo "tmp/.packageinfo 包总数: $(grep -c '^Package: ' tmp/.packageinfo 2>/dev
 echo "=========================================="
 
 # 必装包（config 里是 =y）必须全部进索引，否则 defconfig 会静默剔除
-REQUIRED="airoha-pon-daemons airoha-pon-debug airoha-ponctl luci-app-onu luci-app-pon-status"
+REQUIRED="airoha-pond airoha-pon-debug airoha-ponctl luci-app-onu luci-app-pon-status"
 if [ "$ADD_LUCI_APP" = "true" ]; then
   REQUIRED="$REQUIRED luci-app-natmode"
 fi

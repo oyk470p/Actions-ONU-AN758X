@@ -81,8 +81,8 @@ if [ "$ADD_VANTAGE" = "true" ]; then
 fi
 # --- honk ---
 if [ "$ADD_HONK" = "true" ]; then
-  HONK_URL="https://github.com/szwjp/luci-app-honk"
-  HONK_TMP="$(mktemp -d)/luci-app-honk"
+  HONK_URL="https://github.com/kenzok8/openwrt-honk"
+  HONK_TMP="$(mktemp -d)/openwrt-honk"
   if ! clone "$HONK_URL" "$HONK_TMP" main; then
     echo "::error::openwrt-honk 拉取失败，honk / luci-app-honk 会被 defconfig 剔除"
     exit 1
@@ -106,7 +106,7 @@ fi
 #
 #    naoki66/OpenWrt_ONU_CONFIG 把补丁放在仓库 patches/firewall4/ 下
 #    （feed 仓库自身不携带 packages feed 的补丁机制），需要手工拷到
-#    feeds/packages/network/firewall4/patches/，编译 firewall4 时由 quilt 应用。
+#    feeds/packages/network/config/firewall4/patches/，编译 firewall4 时由 quilt 应用。
 # =========================================================
 if [ "$ADD_FW4_PATCH" = "true" ]; then
   FW4_DIR="package/network/config/firewall4"

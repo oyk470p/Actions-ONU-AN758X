@@ -81,8 +81,8 @@ if [ "$ADD_VANTAGE" = "true" ]; then
 fi
 # --- honk ---
 if [ "$ADD_HONK" = "true" ]; then
-  HONK_URL="https://github.com/kenzok8/openwrt-honk"
-  HONK_TMP="$(mktemp -d)/openwrt-honk"
+  HONK_URL="https://github.com/szwjp/luci-app-honk"
+  HONK_TMP="$(mktemp -d)/luci-app-honk"
   if ! clone "$HONK_URL" "$HONK_TMP" main; then
     echo "::error::openwrt-honk 拉取失败，honk / luci-app-honk 会被 defconfig 剔除"
     exit 1

@@ -29,7 +29,7 @@ mkdir -p "$PKG_DIR"
 # ---------------------------------------------------------
 # 插件开关
 # ---------------------------------------------------------
-ADD_AURORA=true        # luci-theme-aurora：aurora 风格主题
+ADD_VANTAGE=true       # luci-theme-vantage：vantage 风格主题
 ADD_HONK=true          # luci-app-honk
 ADD_LUCI_APP=true      # qwe3017/luci-app 仓库（monorepo）
                        #   ├─ luci-app-pon-status  PON 光模块卡片（概览页「系统」下一格）
@@ -58,14 +58,47 @@ clone() {  # clone <url> <dir> [branch]
   return 1
 }
 
-# --- aurora ---
-if [ "$ADD_AURORA" = "true" ]; then
-  clone https://github.com/eamonxg/luci-theme-aurora "$PKG_DIR/luci-theme-aurora" master
-  clone https://github.com/eamonxg/luci-app-aurora-config "$PKG_DIR/luci-app-aurora-config" master
+# --- vantage ---
+if [ "$ADD_VANTAGE" = "true" ]; then
+  VANTAGE_URL="https://github.com/anothaDev/luci-theme-vantage"
+  VANTAGE_TMP="$(mktemp -d)/luci-theme-vantage"
+  if ! clone "$VANTAGE_URL" "$VANTAGE_TMP" main; then
+    echo "::error::luci-theme-vantage 拉取失败，vantage 主题/app 都会被 defconfig 剔除"
+    exit 1
+  fi
+
+  for p in luci-theme-vantage luci-app-vantage luci-app-vantage-aps luci-app-vantage-traffic; do
+    if [ ! -f "$VANTAGE_TMP/$p/Makefile" ]; then
+      echo "::error::$VANTAGE_TMP/$p/Makefile 不存在，包无法被索引"
+      exit 1
+    fi
+    rm -rf "$PKG_DIR/$p"
+    cp -r "$VANTAGE_TMP/$p" "$PKG_DIR/"
+    echo "✅ 已拷贝: $p  (版本 $(grep -m1 '^PKG_VERSION' "$PKG_DIR/$p/Makefile" 2>/dev/null | sed 's/PKG_VERSION[ :]*=//'))"
+  done
+
+  rm -rf "$VANTAGE_TMP"
 fi
 # --- honk ---
 if [ "$ADD_HONK" = "true" ]; then
-  clone https://github.com/kenzok8/openwrt-honk "package/honk" main 
+  HONK_URL="https://github.com/kenzok8/openwrt-honk"
+  HONK_TMP="$(mktemp -d)/openwrt-honk"
+  if ! clone "$HONK_URL" "$HONK_TMP" main; then
+    echo "::error::openwrt-honk 拉取失败，honk / luci-app-honk 会被 defconfig 剔除"
+    exit 1
+  fi
+
+  for p in honk luci-app-honk; do
+    if [ ! -f "$HONK_TMP/$p/Makefile" ]; then
+      echo "::error::openwrt-honk 里没有 $p/Makefile，仓库布局可能已变"
+      exit 1
+    fi
+    rm -rf "$PKG_DIR/$p"
+    cp -r "$HONK_TMP/$p" "$PKG_DIR/"
+    echo "✅ 已拷贝: $p  (版本 $(grep -m1 '^PKG_VERSION' "$PKG_DIR/$p/Makefile" 2>/dev/null | sed 's/PKG_VERSION[ :]*=//'))"
+  done
+
+  rm -rf "$HONK_TMP"
 fi
 
 # =========================================================
@@ -77,16 +110,20 @@ fi
 # =========================================================
 if [ "$ADD_FW4_PATCH" = "true" ]; then
   FW4_DIR="packages/network/firewall4"
-  FW4_PATCH_SRC=$(ls feeds/pon_userspace/patches/firewall4/*.patch 2>/dev/null | head -1)
-
-  if [ -z "$FW4_PATCH_SRC" ]; then
-    echo "::warning::feeds/pon_userspace/patches/firewall4/ 下没有补丁，跳过"
-  elif [ ! -d "$FW4_DIR" ]; then
-    echo "::warning::未找到 $FW4_DIR，跳过 firewall4 补丁"
+  if [ -d "$FW4_DIR/patches" ] && ls "$FW4_DIR/patches/"*.patch >/dev/null 2>&1; then
+    echo "✅ firewall4 补丁已就位（workflow 预置）: $(ls "$FW4_DIR/patches/"*.patch | wc -l) 个"
+  elif [ -d "$FW4_DIR" ]; then
+    # 目标目录存在但没补丁，尝试从 feed 源拷
+    FW4_PATCH_SRC=$(ls feeds/pon_userspace/patches/firewall4/*.patch 2>/dev/null | head -1)
+    if [ -n "$FW4_PATCH_SRC" ]; then
+      mkdir -p "$FW4_DIR/patches"
+      cp -f "$FW4_PATCH_SRC" "$FW4_DIR/patches/"
+      echo "✅ firewall4 补丁已从 feed 源拷入: $(basename "$FW4_PATCH_SRC")"
+    else
+      echo "::warning::firewall4 补丁不在 $FW4_DIR/patches/，且 feed 源也没有，PPE 卸载可能不生效"
+    fi
   else
-    mkdir -p "$FW4_DIR/patches"
-    cp -f "$FW4_PATCH_SRC" "$FW4_DIR/patches/"
-    echo "✅ firewall4 补丁已就位: $FW4_DIR/patches/$(basename "$FW4_PATCH_SRC")"
+    echo "::warning::未找到 $FW4_DIR，跳过 firewall4 补丁检查"
   fi
 fi
 

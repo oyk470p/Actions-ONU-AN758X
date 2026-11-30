@@ -81,14 +81,14 @@ if [ "$ADD_VANTAGE" = "true" ]; then
 fi
 # --- honk ---
 if [ "$ADD_HONK" = "true" ]; then
-  HONK_URL="https://github.com/QiuSimons/luci-app-daeuniverse"
-  HONK_TMP="$(mktemp -d)/luci-app-daeuniverse"
-  if ! clone "$HONK_URL" "$HONK_TMP" master; then
-    echo "::error::luci-app-daeuniverse 拉取失败，honk / luci-app-daeuniverse 会被 defconfig 剔除"
+  HONK_URL="https://github.com/kenzok8/openwrt-honk"
+  HONK_TMP="$(mktemp -d)/openwrt-honk"
+  if ! clone "$HONK_URL" "$HONK_TMP" main; then
+    echo "::error::luci-app-honk 拉取失败，honk / luci-app-honk 会被 defconfig 剔除"
     exit 1
   fi
 
-  for p in honk luci-app-daeuniverse; do
+  for p in honk luci-app-honk; do
     if [ ! -f "$HONK_TMP/$p/Makefile" ]; then
       echo "::error::openwrt-honk 里没有 $p/Makefile，仓库布局可能已变"
       exit 1

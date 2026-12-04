@@ -67,7 +67,7 @@ if [ "$ADD_VANTAGE" = "true" ]; then
     exit 1
   fi
 
-  for p in luci-theme-vantage luci-app-vantage luci-app-vantage-aps luci-app-vantage-traffic; do
+  for p in luci-theme-vantage luci-app-vantage luci-app-vantage-aps luci-app-vantage-traffic luci-app-vantage-tailscale; do
     if [ ! -f "$VANTAGE_TMP/$p/Makefile" ]; then
       echo "::error::$VANTAGE_TMP/$p/Makefile 不存在，包无法被索引"
       exit 1
